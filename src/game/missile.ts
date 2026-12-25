@@ -16,8 +16,9 @@ export class SignalDrone{
  }
  setZoom(direction:number){this.zoom=THREE.MathUtils.clamp(this.zoom+direction*.5,1,6);this.camera.fov=62/this.zoom;this.camera.updateProjectionMatrix();return this.zoom;}
  getZoom(){return this.zoom;}
- update(dt:number){if(this.done)return true;this.age+=dt;const t=Math.min(this.age/13,1),s=t*t*(3-2*t);const p=this.from.clone().lerp(this.to,s);p.y+=Math.sin(t*Math.PI)*28+Math.max(0,1-t)*18;this.mesh.position.copy(p);this.mesh.rotation.z=Math.sin(t*Math.PI)*.035;
+ resize(width:number,height:number){this.camera.aspect=Math.max(.1,width/Math.max(1,height));this.camera.updateProjectionMatrix();}
+ update(dt:number){if(this.done)return true;this.age+=dt;const t=Math.min(this.age/45,1),s=t*t*(3-2*t);const p=this.from.clone().lerp(this.to,s);p.y+=Math.sin(t*Math.PI)*28+Math.max(0,1-t)*18;this.mesh.position.copy(p);this.mesh.rotation.z=Math.sin(t*Math.PI)*.035;
   const cameraPos=this.mesh.localToWorld(new THREE.Vector3(-8,2.8,0));const lookAt=this.mesh.localToWorld(new THREE.Vector3(34,0,0));this.camera.position.copy(cameraPos);this.camera.lookAt(lookAt);
-  for(let i=89;i>0;i--){this.positions[i*3]=this.positions[(i-1)*3];this.positions[i*3+1]=this.positions[(i-1)*3+1];this.positions[i*3+2]=this.positions[(i-1)*3+2];}this.positions[0]=p.x;this.positions[1]=p.y;this.positions[2]=p.z;(this.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate=true;this.geometry.setDrawRange(0,Math.min(90,Math.floor(this.age*12)));if(t>=1)this.done=true;return this.done;}
+  for(let i=89;i>0;i--){this.positions[i*3]=this.positions[(i-1)*3];this.positions[i*3+1]=this.positions[(i-1)*3+1];this.positions[i*3+2]=this.positions[(i-1)*3+2];}this.positions[0]=p.x;this.positions[1]=p.y;this.positions[2]=p.z;(this.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate=true;this.geometry.setDrawRange(0,Math.min(90,Math.floor(this.age*12)));if(this.age>=90)this.done=true;return this.done;}
  dispose(scene:THREE.Scene){scene.remove(this.mesh,this.trail);this.geometry.dispose();(this.trail.material as THREE.Material).dispose();}
 }
