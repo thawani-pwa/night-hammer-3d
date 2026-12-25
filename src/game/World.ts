@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildForwardBase } from './Base';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -35,12 +36,13 @@ export class NightWorld {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.15;
+    this.renderer.toneMappingExposure = 1.65;
     this.scene.background = new THREE.Color(0x050b15);
-    this.scene.fog = new THREE.FogExp2(0x07101d, 0.0038);
+    this.scene.fog = new THREE.FogExp2(0x111b2a, 0.0026);
     this.buildLighting();
     this.buildTerrain();
     this.buildCity();
+    buildForwardBase(this.scene, (x, z) => this.terrainHeight(x, z));
     this.buildDrone();
     this.buildTargetMarker();
     this.composer = new EffectComposer(this.renderer);
@@ -54,15 +56,15 @@ export class NightWorld {
   }
 
   private buildLighting() {
-    this.scene.add(new THREE.HemisphereLight(0x8aa8d2, 0x171b20, 1.05));
-    const moon = new THREE.DirectionalLight(0x9abaff, 2.15);
+    this.scene.add(new THREE.HemisphereLight(0xa9c5e8, 0x303039, 1.65));
+    const moon = new THREE.DirectionalLight(0xb5c9f0, 2.8);
     moon.position.set(-120, 180, 80);
     moon.castShadow = true;
     moon.shadow.mapSize.set(1024, 1024);
     moon.shadow.camera.left = -180; moon.shadow.camera.right = 180;
     moon.shadow.camera.top = 180; moon.shadow.camera.bottom = -180;
     this.scene.add(moon);
-    const fill = new THREE.DirectionalLight(0x31527b, 0.55);
+    const fill = new THREE.DirectionalLight(0x5878a2, 0.9);
     fill.position.set(100, 55, -120);
     this.scene.add(fill);
     const positions = new Float32Array(900 * 3);
